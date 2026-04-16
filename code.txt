@@ -1,0 +1,232 @@
+import java.util.*;
+
+// Abstraction
+abstract class Person {
+    protected String name;
+    protected String bloodGroup;
+
+    public Person(String name, String bloodGroup) {
+        this.name = name;
+        this.bloodGroup = bloodGroup;
+    }
+
+    public abstract void display();
+
+    // Fallback entry point for runners that execute Person directly.
+    public static void main(String[] args) {
+        BloodBankSystem.main(args);
+    }
+}
+
+// Inheritance
+class Donor extends Person {
+    private int age;
+    private String phoneNumber;
+
+    // Encapsulation
+    public Donor(String name, int age, String bloodGroup, String phoneNumber) {
+        super(name, bloodGroup);
+        this.age = age;
+        this.phoneNumber = phoneNumber;
+    }
+
+    // Polymorphism
+    @Override
+    public void display() {
+        System.out.println("Name: " + name + ", Age: " + age + ", Blood Group: " + bloodGroup
+                + ", Phone: " + phoneNumber);
+    }
+
+    public String getBloodGroup() {
+        return bloodGroup;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+}
+
+// Blood Stock Class
+class BloodStock {
+    private HashMap<String, Integer> stock = new HashMap<>();
+
+    public void addStock(String group, int amount) {
+        stock.put(group, stock.getOrDefault(group, 0) + amount);
+    }
+
+    public void viewStock() {
+        System.out.println("\n--- Blood Stock ---");
+        if (stock.isEmpty()) {
+            System.out.println("No stock available.");
+            return;
+        }
+        for (String group : stock.keySet()) {
+            System.out.println(group + ": " + stock.get(group) + " units");
+        }
+    }
+
+    public boolean requestBlood(String group, int amount) {
+        if (stock.containsKey(group) && stock.get(group) >= amount) {
+            stock.put(group, stock.get(group) - amount);
+            return true;
+        }
+        return false;
+    }
+}
+
+// Encapsulation for blood request history
+class BloodRequest {
+    private String bloodGroup;
+    private int units;
+    private String status;
+
+    public BloodRequest(String bloodGroup, int units, String status) {
+        this.bloodGroup = bloodGroup;
+        this.units = units;
+        this.status = status;
+    }
+
+    public String getBloodGroup() {
+        return bloodGroup;
+    }
+
+    public int getUnits() {
+        return units;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+}
+
+// Main System
+public class BloodBankSystem {
+    static Scanner sc = new Scanner(System.in);
+    static ArrayList<Donor> donors = new ArrayList<>();
+    static ArrayList<BloodRequest> requests = new ArrayList<>();
+    static BloodStock stock = new BloodStock();
+
+    public static void main(String[] args) {
+
+        while (true) {
+            System.out.println("\n========================================");
+            System.out.println("     BLOOD BANK MANAGEMENT SYSTEM");
+            System.out.println("========================================");
+            System.out.println("1. Donor Registration");
+            System.out.println("2. View Donor List");
+            System.out.println("3. Add Blood Stock");
+            System.out.println("4. View Blood Stock");
+            System.out.println("5. Request Blood");
+            System.out.println("6. View Requests");
+            System.out.println("7. Exit");
+            System.out.println("----------------------------------------");
+            System.out.print("Enter your choice: ");
+
+            int choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+                case 1:
+                    addDonor();
+                    break;
+                case 2:
+                    viewDonorList();
+                    break;
+                case 3:
+                    addBloodStock();
+                    break;
+                case 4:
+                    stock.viewStock();
+                    break;
+                case 5:
+                    requestBlood();
+                    break;
+                case 6:
+                    viewRequests();
+                    break;
+                case 7:
+                    System.out.println("Thank you!");
+                    return;
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        }
+    }
+
+    static void addDonor() {
+        System.out.print("Enter Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Age: ");
+        int age = sc.nextInt();
+        sc.nextLine();
+
+        System.out.print("Enter Blood Group: ");
+        String group = sc.nextLine();
+
+        System.out.print("Enter Phone Number: ");
+        String phone = sc.nextLine();
+
+        donors.add(new Donor(name, age, group, phone));
+        System.out.println("Donor Added Successfully!");
+    }
+
+    static void viewDonorList() {
+        System.out.println("\n--- Donor List ---");
+        if (donors.isEmpty()) {
+            System.out.println("No donors registered yet.");
+            return;
+        }
+        for (int i = 0; i < donors.size(); i++) {
+            System.out.print((i + 1) + ". ");
+            donors.get(i).display();
+        }
+    }
+
+    static void addBloodStock() {
+        System.out.print("Enter Blood Group: ");
+        String group = sc.nextLine();
+
+        System.out.print("Enter Units: ");
+        int unit = sc.nextInt();
+
+        stock.addStock(group, unit);
+        System.out.println("Stock Updated!");
+    }
+
+    static void requestBlood() {
+        System.out.print("Enter Blood Group: ");
+        String group = sc.nextLine();
+
+        System.out.print("Enter Units Needed: ");
+        int unit = sc.nextInt();
+
+        boolean approved = stock.requestBlood(group, unit);
+        requests.add(new BloodRequest(group, unit, approved ? "Approved" : "Rejected"));
+
+        if (approved) {
+            System.out.println("Blood Issued Successfully!");
+        } else {
+            System.out.println("Not Enough Blood Available!");
+        }
+    }
+
+    static void viewRequests() {
+        System.out.println("\n--- Request History ---");
+        if (requests.isEmpty()) {
+            System.out.println("No requests yet.");
+            return;
+        }
+
+        for (int i = 0; i < requests.size(); i++) {
+            BloodRequest req = requests.get(i);
+            System.out.println(
+                    (i + 1) + ". Group: " + req.getBloodGroup() + ", Units: " + req.getUnits() + ", Status: "
+                            + req.getStatus());
+        }
+    }
+}
